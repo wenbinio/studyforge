@@ -1,4 +1,4 @@
-name: Build Standalone Executables
+name: Build Windows executables
 
 on:
   push:
@@ -6,15 +6,11 @@ on:
       - "v*"
     branches:
       - main
+  pull_request:
   workflow_dispatch:
-    inputs:
-      version:
-        description: "Version label for the build artifacts (e.g. v1.0.0)"
-        required: false
-        default: "dev"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -50,37 +46,15 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.variant.name }}
+          if-no-files-found: error
           path: ${{ matrix.variant.path }}/dist/StudyForge.exe
 
-  build-android:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-
-      - name: Install Flutter dependencies
-        working-directory: studyforge_flutter
-        run: flutter pub get
-
-      - name: Build Android APK
-        working-directory: studyforge_flutter
-        run: flutter build apk --release
-
-      - name: Upload Android artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: StudyForge_Android
-          path: studyforge_flutter/build/app/outputs/flutter-apk/app-release.apk
-
   release:
-    needs: [build, build-android]
+    needs: build
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     steps:
       - name: Download all artifacts
         uses: actions/download-artifact@v4
@@ -95,15 +69,17 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
+          fail_on_unmatched_files: true
           files: |
             artifacts/StudyForge/StudyForge.exe
             artifacts/StudyForge_v2/StudyForge_v2.exe
-            artifacts/StudyForge_Android/app-release.apk
 
   latest-release:
-    needs: [build, build-android]
+    needs: build
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     steps:
       - name: Download all artifacts
         uses: actions/download-artifact@v4
@@ -120,17 +96,15 @@ jobs:
           tag_name: latest
           name: Latest Build
           body: |
-            Automatically updated pre-release from the latest `main` branch.
+            Windows builds from commit `${{ github.sha }}`.
 
             **Downloads:**
             - **StudyForge.exe** — Full-featured version
             - **StudyForge_v2.exe** — Streamlined version with setup wizard
-            - **app-release.apk** — Android build from `studyforge_flutter`
 
-            > For stable versioned releases, see the [tagged releases](../../releases).
           prerelease: true
           make_latest: false
+          fail_on_unmatched_files: true
           files: |
             artifacts/StudyForge/StudyForge.exe
             artifacts/StudyForge_v2/StudyForge_v2.exe
-            artifacts/StudyForge_Android/app-release.apk

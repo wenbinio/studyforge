@@ -1,18 +1,17 @@
-#  StudyForge — All-in-One Study Companion
+# StudyForge
 
-A comprehensive AI-first desktop (and hopefully soon, Android) study application combining **Pomodoro Timer**, **Active Recall**, **Spaced Repetition (SM-2)**, **Lecture Notes Management**, and **Claude AI Integration** into a single, polished tool.
+Turn lecture notes into flashcards, practise with spaced repetition and work through legal hypotheticals. StudyForge runs on Windows 10 and 11.
 
-## Download — No Python Required
+[Download a Windows build](https://github.com/wenbinio/studyforge/releases/tag/latest)
 
-Go to the [**Releases**](../../releases) page and download the latest **StudyForge.exe**. Double-click to run — no installation or setup needed.
+| Download | Choose this if you want |
+| --- | --- |
+| **StudyForge.exe** | The full desktop app with interleaved practice |
+| **StudyForge_v2.exe** | A streamlined desktop app with a first-run setup wizard |
 
-> Three builds are available: **StudyForge.exe** (full-featured), **StudyForge_v2.exe** (streamlined with setup wizard), and **app-release.apk** (Android from `studyforge_flutter`).
->
-> A **Latest Build** pre-release is automatically published from the `main` branch whenever changes are pushed. Tagged releases (e.g. `v1.0.0`) are created for stable milestones.
+Run the downloaded executable directly. Both versions bundle Python. The Android prototype is frozen and available as source in [studyforge_flutter](studyforge_flutter/).
 
-##  Repository Contents
-
-This repository contains two versions of the StudyForge application:
+## Repository contents
 
 ### `study_app/` — Full-Featured Version
 The complete production-ready version with PyInstaller build support:
@@ -79,14 +78,14 @@ cd study_app    # or study_app_v2
 build.bat
 ```
 
-The GitHub Actions workflow also builds `.exe` files automatically on each tagged release.
+## Build and release policy
+
+Pull requests and manual runs build both Windows variants for testing. A successful push to `main` updates the **Latest Build** pre-release. A push of a `v*` tag creates a versioned release. Both release paths require both executables.
+
+The separate [Android workflow](.github/workflows/android.yml) runs on manual request only. Its APK is a workflow artifact. Windows releases are independent of the Android build.
 
 ## Requirements
 
-- **End users:** Windows 10/11 — no Python needed
-- **Developers:** Python 3.10+ (for running from source or building)
-- Claude API key (optional, for AI features - but really the whole point of this app)
-
-## Android App Update Policy
-
-The Android app is currently frozen and will not be updated unless explicitly requested. This is a work in progress.
+- Windows 10 or 11 for the desktop downloads
+- Python 3.10 or newer for development
+- A provider API key for AI features

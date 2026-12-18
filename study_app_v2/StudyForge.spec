@@ -10,7 +10,7 @@ This produces a single StudyForge.exe in the dist/ folder.
 
 import os
 import sys
-import importlib
+from importlib.util import find_spec
 
 block_cipher = None
 
@@ -58,28 +58,15 @@ hiddenimports = [
     "anthropic._client",
     "anthropic._base_client",
     "anthropic.resources",
-    "httpx",
-    "httpx._transports",
-    "httpx._transports.default",
-    "httpcore",
-    "httpcore._async",
-    "httpcore._sync",
-    "h11",
-    "h2",
-    "hpack",
-    "hyperframe",
-    "certifi",
     "anyio",
     "anyio._backends",
     "anyio._backends._asyncio",
     "sniffio",
     "idna",
-    "socksio",
     "pydantic",
     "pydantic.deprecated",
     "pydantic_core",
     "annotated_types",
-    "distro",
     "jiter",
     "typing_extensions",
 
@@ -96,6 +83,21 @@ hiddenimports = [
     "PIL",
     "PIL._tkinter_finder",
 ]
+
+# SDK versions use different HTTP stacks. Only add extras present in
+# this build environment. Keep required application imports unconditional.
+for package, modules in {
+    "httpx": ["httpx", "httpx._transports", "httpx._transports.default"],
+    "httpcore": ["httpcore", "httpcore._async", "httpcore._sync"],
+    "httpx2": ["httpx2"],
+    "httpcore2": ["httpcore2"],
+}.items():
+    if find_spec(package) is not None:
+        hiddenimports.extend(modules)
+hiddenimports.extend(
+    name for name in ("h11", "h2", "hpack", "hyperframe", "certifi", "socksio", "distro")
+    if find_spec(name) is not None
+)
 
 a = Analysis(
     ["main.py"],
