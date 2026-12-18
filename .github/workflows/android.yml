@@ -18,6 +18,14 @@ jobs:
         with:
           channel: stable
 
+      - name: Generate the Android project when missing
+        working-directory: studyforge_flutter
+        run: |
+          if [ ! -d android ]; then
+            flutter create --platforms=android --no-pub --project-name studyforge_flutter "$RUNNER_TEMP/studyforge_flutter"
+            mv "$RUNNER_TEMP/studyforge_flutter/android" ./android
+          fi
+
       - name: Install Flutter dependencies
         working-directory: studyforge_flutter
         run: flutter pub get
